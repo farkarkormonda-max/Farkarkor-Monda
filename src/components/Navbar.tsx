@@ -1,0 +1,80 @@
+import React from "react";
+import { Database, CloudLightning, ShieldAlert, Anchor } from "lucide-react";
+
+interface NavbarProps {
+  activeTab: string;
+  config: { DATA_PERSISTENCE_MODE: string; GAS_WEB_APP_URL: string };
+  onSettingClick: () => void;
+}
+
+export const Navbar: React.FC<NavbarProps> = ({ activeTab, config, onSettingClick }) => {
+  // Format current date matching Indonesia Locale
+  const formatCurrentDateLocal = () => {
+    const d = new Date("2026-06-10T15:03:00Z"); // matching UTC time or user local
+    return d.toLocaleDateString("id-ID", {
+      weekday: "long",
+      year: "numeric",
+      month: "long",
+      day: "numeric",
+    });
+  };
+
+  const getHeaderTitle = () => {
+    switch (activeTab) {
+      case "dashboard":
+        return "Dashboard Utama & Statistik Kepatuhan";
+      case "pemeriksaan":
+        return "Matrik Perhitungan Nilai Pelaku Usaha";
+      case "temuan":
+        return "Tindak Lanjut & Uraian Temuan Pengawasan";
+      case "dokumen":
+        return "Repository Berkas & Dokumen Perizinan";
+      case "laporan":
+        return "Pusat Laporan & Ekspor Data";
+      case "users":
+        return "Manajemen User & Hak Akses Kontrol";
+      case "config":
+        return "Integrasi Google Spreadsheet & REST API";
+      default:
+        return "Stasiun PSDKP Biak - Ditjen PSDKP";
+    }
+  };
+
+  return (
+    <header className="bg-white border-b border-slate-200 px-6 py-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 shadow-sm relative no-print">
+      {/* View Header */}
+      <div>
+        <h1 className="text-xl font-extrabold text-slate-800 flex items-center gap-2">
+          <Anchor className="w-5 h-5 text-sky-700 block md:hidden" />
+          {getHeaderTitle()}
+        </h1>
+        <p className="text-xs text-slate-500 font-medium">
+          Mekanik Tim Kerja Sumber Daya Kelautan (TIMJA SDK) • {formatCurrentDateLocal()}
+        </p>
+      </div>
+
+      {/* Persistence Status Chip */}
+      <div className="flex items-center gap-3">
+        {config.DATA_PERSISTENCE_MODE === "sheet" ? (
+          <button
+            onClick={onSettingClick}
+            className="flex items-center gap-2 px-3 py-1.5 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-semibold cursor-pointer hover:bg-emerald-100 transition-colors"
+            title="Sinkronisasi Google Sheets Aktif"
+          >
+            <CloudLightning className="w-3.5 h-3.5 text-emerald-500 animate-bounce" />
+            <span className="font-mono">Google Sheet Sync</span>
+          </button>
+        ) : (
+          <button
+            onClick={onSettingClick}
+            className="flex items-center gap-2 px-3 py-1.5 rounded-full bg-orange-50 border border-orange-200 text-orange-850 text-xs font-semibold cursor-pointer hover:bg-orange-100 transition-colors"
+            title="Klik untuk menghubungkan ke Google Sheet Anda"
+          >
+            <Database className="w-3.5 h-3.5 text-orange-500" />
+            <span className="font-mono">Local Persistence Mode</span>
+          </button>
+        )}
+      </div>
+    </header>
+  );
+};
